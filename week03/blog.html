@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yousif's Blog | Learning Web Development</title>
+  <meta name="description" content="Yousif's Blog is a student blog about learning HTML, CSS and the fundamentals of web development.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+  <header>
+    <img src="images/logo.svg" alt="HTML5 badge used as the logo of Yousif's Blog" width="64" height="64">
+    <div>
+      <h1>Yousif's Blog</h1>
+      <p class="tagline">Notes from a second-year SUT student learning the web, one tag at a time.</p>
+    </div>
+  </header>
+
+  <nav aria-label="Main navigation">
+    <ul>
+      <li><a href="#top">Home</a></li>
+      <li><a href="#articles">Blog</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="layout">
+    <main id="articles">
+      <article class="card featured">
+        <h2>Why I Started with HTML</h2>
+        <img src="images/html-first.svg" alt="Numbered lines of HTML source code with a doctype, head, title, stylesheet link, heading and a nav with three links" width="420" height="250">
+        <p>Every website, no matter how fancy, starts as plain HTML. Learning it first taught me how a page is structured before I ever worried about how it looks.</p>
+        <p>Headings, paragraphs, lists and images are the bones of the web, and getting them right makes everything else easier.</p>
+      </article>
+
+      <article class="card">
+        <h2>Why Semantic Tags Matter</h2>
+        <img src="images/divider.jpg" alt="" width="600" height="120">
+        <p>Tags like header, nav, main, article and footer describe the meaning of content, not just its appearance. Screen readers and search engines rely on them to understand a page.</p>
+        <p>Using semantic elements also makes my code easier to read, which my future self will appreciate.</p>
+      </article>
+    </main>
+
+    <aside>
+      <form role="search" action="#" method="get">
+        <label for="site-search">Search the blog</label>
+        <input type="search" id="site-search" name="q" placeholder="Search posts...">
+      </form>
+
+      <section id="about">
+        <h2>About Me</h2>
+        <p>I'm Yousif, a second-year student at Elsewedy University of Technology (SUT), writing about what I learn in the Web Programming course.</p>
+      </section>
+
+      <h2>Useful Links</h2>
+      <ul>
+        <li><a href="https://developer.mozilla.org/">MDN Web Docs</a></li>
+        <li><a href="https://validator.w3.org/">W3C HTML Validator</a></li>
+        <li><a href="https://jigsaw.w3.org/css-validator/">W3C CSS Validator</a></li>
+        <li><a href="https://github.com/YousifSamirDarwish">My GitHub</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer>
+    <form id="contact" action="#" method="post">
+      <fieldset>
+        <legend>Contact Me</legend>
+
+        <p>
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required minlength="2" maxlength="60">
+        </p>
+
+        <p>
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+        </p>
+
+        <p>
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="4" required minlength="10" maxlength="500"></textarea>
+        </p>
+
+        <button type="submit" class="btn">Send Message</button>
+      </fieldset>
+    </form>
+    <p>Images from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:HTML5_Badge.svg">HTML5 Badge</a> by W3C (CC BY 3.0), <a href="https://commons.wikimedia.org/wiki/File:HTML_source_code_example.svg">HTML source code example</a> (public domain), <a href="https://commons.wikimedia.org/wiki/File:Keyboard_Close_Up.jpg">Keyboard Close Up</a> by Alexander-design (CC0).</p>
+    <p>&copy; 2026 Yousif Samir Darwish. All rights reserved.</p>
+  </footer>
+</body>
+</html>

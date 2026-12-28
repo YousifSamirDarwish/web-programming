@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Gradebook | Yousif Samir Darwish</title>
+  <meta name="description" content="A mini gradebook built with JavaScript: add students, filter by subject, sort by grade and save to localStorage.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f172a; color: #e2e8f0; font-family: Arial, Helvetica, sans-serif; line-height: 1.6; padding: 16px; max-width: 800px; margin: 0 auto; }
+    h1, h2 { color: #f8fafc; line-height: 1.2; }
+    header, section { background: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    header p { color: #94a3b8; margin-top: 8px; }
+    h2 { margin-bottom: 12px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+    label { display: block; margin-bottom: 4px; }
+    input { width: 100%; padding: 8px; background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; font-family: inherit; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 9px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: inherit; }
+    button:hover { background: #7dd3fc; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toolbar button { background: #334155; color: #e2e8f0; }
+    .toolbar button[aria-pressed="true"] { background: #38bdf8; color: #0f172a; }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .stat { flex: 1 1 140px; background: #0f172a; border-radius: 10px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 1.6rem; color: #38bdf8; }
+    ul { list-style: none; }
+    li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #0f172a; border-left: 4px solid #34d399; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+    li.fail { border-left-color: #f87171; }
+    .student-name { font-weight: bold; flex: 1 1 140px; }
+    .student-subject { color: #94a3b8; flex: 1 1 120px; }
+    .student-grade { font-weight: bold; min-width: 40px; }
+    .badge { padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; background: #064e3b; color: #6ee7b7; }
+    li.fail .badge { background: #7f1d1d; color: #fca5a5; }
+    .delete-btn { background: #7f1d1d; color: #fecaca; padding: 6px 12px; }
+    .delete-btn:hover { background: #b91c1c; }
+    .empty { color: #94a3b8; text-align: center; padding: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mini Gradebook</h1>
+    <p>Add students, filter by subject, sort by grade. Your data is saved in this browser.</p>
+  </header>
+
+  <section>
+    <h2>Add a Student</h2>
+    <form id="student-form">
+      <div>
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required maxlength="40" autocomplete="off">
+      </div>
+      <div>
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" required maxlength="40" autocomplete="off">
+      </div>
+      <div>
+        <label for="grade">Grade (0-100)</label>
+        <input type="number" id="grade" name="grade" required min="0" max="100">
+      </div>
+      <button type="submit">Add Student</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Students</h2>
+
+    <div class="toolbar" id="filters" role="group" aria-label="Filter by subject"></div>
+    <div class="toolbar">
+      <button type="button" id="sort-btn" aria-pressed="false">Sort by grade (high to low)</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="count">0</strong>Students shown</div>
+      <div class="stat"><strong id="average">0</strong>Average grade</div>
+      <div class="stat"><strong id="passing">0</strong>Passing (60 or more)</div>
+    </div>
+
+    <ul id="student-list"></ul>
+  </section>
+
+  <script>
+    // ---------- 1. Data: array of student objects ----------
+    const STORAGE_KEY = "gradebook.students";
+    const DEFAULT_STUDENTS = [
+      { id: 1, name: "Ahmed", grade: 88, subject: "Web Programming" },
+      { id: 2, name: "Sara", grade: 54, subject: "Mathematics" },
+      { id: 3, name: "Omar", grade: 72, subject: "Web Programming" },
+      { id: 4, name: "Mona", grade: 95, subject: "Networks" }
+    ];
+
+    // ---------- 7. Bonus: localStorage with JSON.stringify / JSON.parse ----------
+    function loadStudents() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (error) {
+        console.error("Could not read saved students:", error);
+      }
+      return DEFAULT_STUDENTS;
+    }
+
+    function saveStudents() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      } catch (error) {
+        console.error("Could not save students:", error);
+      }
+    }
+
+    let students = loadStudents();
+    let currentSubject = "All";
+    let sortByGrade = false;
+
+    // ---------- Elements ----------
+    const form = document.getElementById("student-form");
+    const list = document.getElementById("student-list");
+    const filtersBox = document.getElementById("filters");
+    const sortBtn = document.getElementById("sort-btn");
+    const countEl = document.getElementById("count");
+    const averageEl = document.getElementById("average");
+    const passingEl = document.getElementById("passing");
+
+    // ---------- 6. Bonus: filter by subject ----------
+    function getVisibleStudents() {
+      let view = students;
+      if (currentSubject !== "All") {
+        view = students.filter(function (s) { return s.subject === currentSubject; });
+      }
+      // ---------- 8. Bonus: toSorted by grade ----------
+      if (sortByGrade) {
+        view = view.toSorted((a, b) => b.grade - a.grade);
+      }
+      return view;
+    }
+
+    function renderFilters() {
+      const subjects = ["All", ...new Set(students.map(function (s) { return s.subject; }))];
+      if (!subjects.includes(currentSubject)) currentSubject = "All";
+
+      filtersBox.replaceChildren();
+      subjects.forEach(function (subject) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = subject;
+        btn.setAttribute("aria-pressed", String(subject === currentSubject));
+        btn.addEventListener("click", function () {
+          currentSubject = subject;
+          render();
+        });
+        filtersBox.appendChild(btn);
+      });
+    }
+
+    // ---------- 4. Stats: reduce + filter ----------
+    function renderStats(view) {
+      const total = view.reduce(function (sum, s) { return sum + s.grade; }, 0);
+      const average = view.length > 0 ? total / view.length : 0;
+      const passing = view.filter(function (s) { return s.grade >= 60; }).length;
+
+      countEl.textContent = view.length;
+      averageEl.textContent = average.toFixed(1);
+      passingEl.textContent = passing;
+    }
+
+    // ---------- 3. render(): createElement + textContent (never innerHTML) ----------
+    function render() {
+      const view = getVisibleStudents();
+
+      renderFilters();
+      renderStats(view);
+      sortBtn.setAttribute("aria-pressed", String(sortByGrade));
+
+      list.replaceChildren();
+
+      if (view.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No students to show.";
+        list.appendChild(empty);
+        return;
+      }
+
+      view.forEach(function (student) {
+        const li = document.createElement("li");
+        const passed = student.grade >= 60;
+        if (!passed) li.className = "fail";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "student-name";
+        nameEl.textContent = student.name;
+
+        const subjectEl = document.createElement("span");
+        subjectEl.className = "student-subject";
+        subjectEl.textContent = student.subject;
+
+        const gradeEl = document.createElement("span");
+        gradeEl.className = "student-grade";
+        gradeEl.textContent = student.grade;
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = passed ? "Pass" : "Fail";
+
+        // ---------- 5. Delete button ----------
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", function () {
+          students = students.filter(function (s) { return s.id !== student.id; });
+          saveStudents();
+          render();
+        });
+
+        li.append(nameEl, subjectEl, gradeEl, badge, deleteBtn);
+        list.appendChild(li);
+      });
+    }
+
+    // ---------- 2. Form: submit + preventDefault() ----------
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const name = form.elements.name.value.trim();
+      const subject = form.elements.subject.value.trim();
+      const grade = Number(form.elements.grade.value);
+
+      if (name === "" || subject === "" || Number.isNaN(grade)) return;
+
+      students.push({ id: Date.now(), name: name, grade: grade, subject: subject });
+      saveStudents();
+      form.reset();
+      render();
+    });
+
+    sortBtn.addEventListener("click", function () {
+      sortByGrade = !sortByGrade;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

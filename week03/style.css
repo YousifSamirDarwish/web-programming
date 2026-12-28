@@ -1,0 +1,230 @@
+/* Colour palette (shades of one warm orange, taken from the HTML5 logo)
+   #3b1f14  darkest  - header and footer background
+   #2b1d17  dark     - main text
+   #7a5e52  muted    - secondary text
+   #9a3412  deep     - link hover, nav text
+   #c2410c  accent   - links, headings, buttons
+   #ea580c  bright   - featured border
+   #fdba74  light    - text on dark backgrounds
+   #ffedd5  pale     - nav pills
+   #f1ddd3  line     - borders
+   #fdf8f5  page     - page background
+   #ffffff  white    - cards
+*/
+
+/* 1. Reset + page defaults */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #fdf8f5;
+  color: #2b1d17;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  padding: 16px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* 2. Tag + grouping selectors */
+h1, h2, legend {
+  color: #2b1d17;
+  line-height: 1.2;
+}
+
+p, li, label {
+  font-size: 1rem;
+}
+
+a {
+  color: #c2410c;
+}
+
+a:hover {
+  color: #9a3412;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background-color: #3b1f14;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+/* 2. Descendant selectors */
+header h1 {
+  color: #ffffff;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+nav a {
+  display: block;
+  padding: 8px 16px;
+  background-color: #ffedd5;
+  color: #9a3412;
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+nav a:hover {
+  background-color: #c2410c;
+  color: #ffffff;
+}
+
+article h2 {
+  color: #c2410c;
+  margin-bottom: 12px;
+}
+
+article p {
+  margin-top: 12px;
+}
+
+aside li {
+  margin-top: 8px;
+}
+
+/* Layout */
+.layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+/* 3. Classes (.card and .featured are used together on one element) */
+.card {
+  background-color: #ffffff;
+  border: 1px solid #f1ddd3;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.featured {
+  border-left: 4px solid #ea580c;
+}
+
+.featured img {
+  border: 1px solid #f1ddd3;
+}
+
+.tagline {
+  color: #fdba74;
+}
+
+.btn {
+  background-color: #c2410c;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background-color: #9a3412;
+}
+
+aside {
+  background-color: #ffffff;
+  border: 1px solid #f1ddd3;
+  padding: 20px;
+  border-radius: 12px;
+  align-self: start;
+}
+
+aside h2 {
+  margin-top: 24px;
+}
+
+/* Forms */
+label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 8px;
+  background-color: #ffffff;
+  color: #2b1d17;
+  border: 1px solid #e7cfc3;
+  border-radius: 6px;
+  font-family: inherit;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid #ea580c;
+  border-color: #ea580c;
+}
+
+fieldset {
+  border: 1px solid #f1ddd3;
+  border-radius: 12px;
+  padding: 16px;
+  background-color: #ffffff;
+}
+
+legend {
+  padding: 4px 14px;
+  background-color: #ffedd5;
+  color: #9a3412;
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+fieldset p {
+  margin-bottom: 12px;
+}
+
+footer {
+  margin-top: 8px;
+  padding: 20px;
+  background-color: #3b1f14;
+  border-radius: 12px;
+  text-align: center;
+}
+
+footer > p {
+  margin-top: 16px;
+  color: #fdba74;
+}
+
+footer > p a {
+  color: #ffedd5;
+}
+
+footer form {
+  text-align: left;
+}
+
+/* Small screens: stack the columns */
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
